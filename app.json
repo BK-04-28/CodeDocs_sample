@@ -5,18 +5,18 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "backgroundColor": "#f8fafc",
     "icon": "./assets/Images/AppIcon_1024x1024.png",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true
     },
-    "extra": {
-      "eas": {
-        "projectId": "71e54e9c-faa8-4b1e-b38b-eac41716e890"
-      }
-    },
     "android": {
-      "package": "com.bharath_kunkipudi.CodeDocs"
-    }
+      "package": "com.bharath_kunkipudi.CodeDocs",
+      "backgroundColor": "#f8fafc"
+    },
+    "plugins": [
+      "expo-font"
+    ]
   }
 }
