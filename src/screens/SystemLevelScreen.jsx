@@ -22,7 +22,7 @@ import usePdfActions from '../hooks/usePdfActions';
 import systemLevelData from '../data/systemLevelData';
 
 export default function SystemLevelScreen() {
-  const { loadingFile, savedFiles, handleDownload, handleShare } = usePdfActions();
+  const { loadingFile, handleDownload, handleShare } = usePdfActions();
 
   const fileEntries = Object.entries(systemLevelData);
 

@@ -22,7 +22,7 @@ import usePdfActions from '../hooks/usePdfActions';
 import databaseData from '../data/databaseData';
 
 export default function DatabaseScreen() {
-  const { loadingFile, savedFiles, handleDownload, handleShare } = usePdfActions();
+  const { loadingFile, handleDownload, handleShare } = usePdfActions();
 
   const fileEntries = Object.entries(databaseData);
 

@@ -22,7 +22,7 @@ import usePdfActions from '../hooks/usePdfActions';
 import backendData from '../data/backendData';
 
 export default function BackendScreen() {
-  const { loadingFile, savedFiles, handleDownload, handleShare } = usePdfActions();
+  const { loadingFile, handleDownload, handleShare } = usePdfActions();
 
   const fileEntries = Object.entries(backendData);
 
