@@ -72,9 +72,10 @@ export default function SystemLevelScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingTop: 20,
+    paddingBottom: 40,
     alignItems: 'center',
-    paddingTop: 50,
-    backgroundColor: '#f0f2f5',
+    backgroundColor: '#090d16',
   },
 });

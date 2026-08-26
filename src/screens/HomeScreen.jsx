@@ -1,23 +1,13 @@
 /**
  * HomeScreen.jsx
  *
- * The main category selection screen of CodeDocs.
- * Displays four animated buttons that navigate to the
- * corresponding PDF category screen.
+ * Modern Developer Hub Category Screen for CodeDocs.
  *
- * WHY "HomeScreen"?
- *   This file was previously named CodeDocs.jsx, but its actual
- *   role is to be the home/menu screen of the app. Naming it
- *   HomeScreen.jsx reflects its true responsibility.
- *   The navigation route name remains "CodeDocs" (unchanged).
- *
- * ANIMATION:
- *   - Each category button slides in from the left using Animated.stagger
- *   - stagger(200, animations) means each button animates 200ms after the previous
- *
- * LAYOUT:
- *   - ImageBackground with a LinearGradient overlay for visual depth
- *   - 4 Pressable buttons rendered from the buttonData array
+ * Features:
+ *   - Staggered spring slide-in animations for all 4 category cards
+ *   - Interactive card press feedback with micro-scale animations
+ *   - Distinctive category icons, document counts, and arrow badges
+ *   - Deep tech background with subtle ambient glows
  */
 
 import React, { useEffect, useRef } from 'react';
@@ -27,115 +17,302 @@ import {
   Pressable,
   StyleSheet,
   Dimensions,
-  ImageBackground,
   Animated,
+  StatusBar,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { ROUTES } from '../constants/routes';
 
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
-// Category button configuration — label shown to user + route to navigate to
-const buttonData = [
-  { label: 'Front-End Languages', route: ROUTES.FRONTEND },
-  { label: 'Back-End Languages', route: ROUTES.BACKEND },
-  { label: 'Database Languages', route: ROUTES.DATABASE },
-  { label: 'System-Level Languages', route: ROUTES.SYSTEM_LEVEL },
+const CATEGORIES = [
+  {
+    id: 'frontend',
+    title: 'Front-End Stack',
+    subtitle: 'HTML, CSS, JS, TS, React, RN, Bootstrap',
+    count: '7 Reference PDFs',
+    icon: 'desktop-outline',
+    gradient: ['#0284c7', '#0369a1'],
+    accent: '#38bdf8',
+    route: ROUTES.FRONTEND,
+  },
+  {
+    id: 'backend',
+    title: 'Back-End Stack',
+    subtitle: 'Python, Java, PHP, C#, Express, Node, Mongo',
+    count: '7 Reference PDFs',
+    icon: 'server-outline',
+    gradient: ['#6366f1', '#4338ca'],
+    accent: '#a5b4fc',
+    route: ROUTES.BACKEND,
+  },
+  {
+    id: 'database',
+    title: 'Databases & SQL',
+    subtitle: 'DBMS, MySQL, SQL, Oracle Architecture',
+    count: '4 Reference PDFs',
+    icon: 'layers-outline',
+    gradient: ['#0d9488', '#0f766e'],
+    accent: '#5eead4',
+    route: ROUTES.DATABASE,
+  },
+  {
+    id: 'system',
+    title: 'System Programming',
+    subtitle: 'C, C++ Low-Level Documentation',
+    count: '2 Reference PDFs',
+    icon: 'hardware-chip-outline',
+    gradient: ['#d97706', '#b45309'],
+    accent: '#fde68a',
+    route: ROUTES.SYSTEM_LEVEL,
+  },
 ];
 
 export default function HomeScreen({ navigation }) {
-  // One Animated.Value per button — starts off-screen to the left
-  const slideAnims = [
-    useRef(new Animated.Value(-width)).current,
-    useRef(new Animated.Value(-width)).current,
-    useRef(new Animated.Value(-width)).current,
-    useRef(new Animated.Value(-width)).current,
-  ];
+  // Staggered slide animations for category cards
+  const slideAnims = useRef(CATEGORIES.map(() => new Animated.Value(width))).current;
+  const fadeAnims = useRef(CATEGORIES.map(() => new Animated.Value(0))).current;
+  const scaleCards = useRef(CATEGORIES.map(() => new Animated.Value(1))).current;
 
   useEffect(() => {
-    // Each button slides to x=0 (its natural position) with a 200ms stagger
-    const animations = slideAnims.map((anim) =>
-      Animated.timing(anim, {
-        toValue: 0,
-        duration: 500,
-        useNativeDriver: true,
-      })
+    const animations = CATEGORIES.map((_, i) =>
+      Animated.parallel([
+        Animated.spring(slideAnims[i], {
+          toValue: 0,
+          friction: 7,
+          tension: 65,
+          delay: i * 120,
+          useNativeDriver: true,
+        }),
+        Animated.timing(fadeAnims[i], {
+          toValue: 1,
+          duration: 400,
+          delay: i * 120,
+          useNativeDriver: true,
+        }),
+      ])
     );
-    Animated.stagger(200, animations).start();
+    Animated.stagger(80, animations).start();
   }, []);
 
+  const handlePressIn = (index) => {
+    Animated.spring(scaleCards[index], {
+      toValue: 0.96,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const handlePressOut = (index) => {
+    Animated.spring(scaleCards[index], {
+      toValue: 1,
+      friction: 4,
+      useNativeDriver: true,
+    }).start();
+  };
+
   return (
-    <ImageBackground
-      source={require('../../assets/Images/background.jpg')}
-      style={styles.background}
-      resizeMode="cover"
-    >
-      {/* Semi-transparent gradient overlay for readability */}
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="#0f172a" />
+
+      {/* Dark Ambient Background */}
       <LinearGradient
-        colors={['#ffffff', '#a1c4fd']}
-        style={styles.overlay}
+        colors={['#090d16', '#0f172a', '#1e293b']}
+        style={StyleSheet.absoluteFillObject}
       />
 
-      <View style={styles.container}>
-        {buttonData.map((btn, index) => (
+      {/* Top Section Header */}
+      <View style={styles.header}>
+        <Text style={styles.headerLabel}>LIBRARY CATEGORIES</Text>
+        <Text style={styles.headerTitle}>Select a Technology</Text>
+        <Text style={styles.headerSubtitle}>
+          Browse & download verified developer documentation
+        </Text>
+      </View>
+
+      {/* Categories List */}
+      <View style={styles.cardsContainer}>
+        {CATEGORIES.map((cat, index) => (
           <Animated.View
-            key={btn.label}
-            style={{
-              transform: [{ translateX: slideAnims[index] }],
-              marginVertical: 12,
-            }}
+            key={cat.id}
+            style={[
+              styles.cardAnimatedWrapper,
+              {
+                opacity: fadeAnims[index],
+                transform: [
+                  { translateX: slideAnims[index] },
+                  { scale: scaleCards[index] },
+                ],
+              },
+            ]}
           >
-            <Pressable onPress={() => navigation.navigate(btn.route)}>
-              <LinearGradient
-                colors={['#232526', '#414345']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.gradient}
-              >
-                <Text style={styles.boxText}>{btn.label}</Text>
-              </LinearGradient>
+            <Pressable
+              onPress={() => navigation.navigate(cat.route)}
+              onPressIn={() => handlePressIn(index)}
+              onPressOut={() => handlePressOut(index)}
+              style={styles.cardPressable}
+            >
+              <View style={styles.cardGlass}>
+                {/* Left Category Icon */}
+                <LinearGradient
+                  colors={cat.gradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.iconCircle}
+                >
+                  <Ionicons name={cat.icon} size={24} color="#ffffff" />
+                </LinearGradient>
+
+                {/* Center Content */}
+                <View style={styles.cardBody}>
+                  <Text style={styles.cardTitle}>{cat.title}</Text>
+                  <Text style={styles.cardSubtitle} numberOfLines={1}>
+                    {cat.subtitle}
+                  </Text>
+                  <View style={styles.badgeRow}>
+                    <View style={[styles.countBadge, { borderColor: cat.accent }]}>
+                      <Text style={[styles.countText, { color: cat.accent }]}>
+                        {cat.count}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+
+                {/* Right Arrow Chevron */}
+                <View style={styles.arrowContainer}>
+                  <Ionicons name="chevron-forward" size={20} color="#94a3b8" />
+                </View>
+              </View>
             </Pressable>
           </Animated.View>
         ))}
       </View>
-    </ImageBackground>
+
+      {/* Footer Info */}
+      <View style={styles.footer}>
+        <Ionicons name="shield-checkmark-outline" size={14} color="#38bdf8" />
+        <Text style={styles.footerText}>
+          Offline PDF Cache Ready • Instant Native Sharing
+        </Text>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  background: {
-    flex: 1,
-    width,
-    height,
-  },
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    zIndex: 0,
-  },
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 1,
+    backgroundColor: '#090d16',
+    justifyContent: 'space-between',
     paddingHorizontal: 20,
+    paddingTop: 24,
+    paddingBottom: 24,
   },
-  gradient: {
-    width: width * 0.8,
-    paddingVertical: 22,
-    borderRadius: 20,
-    alignItems: 'center',
+  header: {
+    marginBottom: 10,
+    paddingHorizontal: 4,
+  },
+  headerLabel: {
+    color: '#38bdf8',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.5,
+    marginBottom: 4,
+  },
+  headerTitle: {
+    color: '#ffffff',
+    fontSize: 26,
+    fontWeight: '800',
+    letterSpacing: 0.3,
+  },
+  headerSubtitle: {
+    color: '#94a3b8',
+    fontSize: 13,
+    marginTop: 4,
+  },
+  cardsContainer: {
+    flex: 1,
     justifyContent: 'center',
+    gap: 14,
+  },
+  cardAnimatedWrapper: {
+    width: '100%',
+  },
+  cardPressable: {
+    borderRadius: 18,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.25,
+    shadowRadius: 10,
+    elevation: 8,
+  },
+  cardGlass: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(30, 41, 59, 0.8)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 16,
+  },
+  iconCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 14,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 6,
-    elevation: 10,
+    elevation: 6,
   },
-  boxText: {
-    color: '#fff',
-    fontSize: 15,
+  cardBody: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  cardTitle: {
+    color: '#ffffff',
+    fontSize: 17,
     fontWeight: '700',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    marginBottom: 3,
+  },
+  cardSubtitle: {
+    color: '#94a3b8',
+    fontSize: 12,
+    marginBottom: 6,
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  countBadge: {
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+  },
+  countText: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
+  arrowContainer: {
+    paddingLeft: 10,
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingTop: 8,
+  },
+  footerText: {
+    color: '#64748b',
+    fontSize: 11,
+    fontWeight: '500',
   },
 });

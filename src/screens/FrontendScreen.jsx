@@ -72,9 +72,10 @@ export default function FrontendScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
-    paddingTop: 50,
+    paddingHorizontal: 16,
+    paddingTop: 20,
+    paddingBottom: 40,
     alignItems: 'center',
-    backgroundColor: '#f1f3f6',
+    backgroundColor: '#090d16',
   },
 });

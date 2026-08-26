@@ -3,25 +3,9 @@
  *
  * Central navigation configuration for CodeDocs.
  *
- * WHY SEPARATE FROM App.js?
- *   App.js is the application entry point — it should only be
- *   responsible for rendering the root of the app.
- *   Navigation configuration (which screens exist, header styles,
- *   initial route) belongs in a dedicated navigation file.
- *   This keeps App.js clean and makes navigation easy to find and modify.
- *
- * NAVIGATOR TYPE:
- *   createNativeStackNavigator — uses native platform navigation
- *   primitives (UINavigationController on iOS, Fragment on Android)
- *   for the best performance and native feel.
- *
- * SCREENS:
- *   Welcome      → WelcomeScreen  (no header — full custom UI)
- *   CodeDocs     → HomeScreen     (styled header with app title + icon)
- *   Frontend     → FrontendScreen (default header)
- *   Backend      → BackendScreen  (default header)
- *   DataBase     → DatabaseScreen (default header)
- *   SystemLevel  → SystemLevelScreen (default header)
+ * Header Styling:
+ *   - Sleek dark slate theme (#0f172a) with crisp white typography
+ *   - Native stack navigation with smooth transitions
  */
 
 import React from 'react';
@@ -39,48 +23,70 @@ import SystemLevelScreen from '../screens/SystemLevelScreen';
 
 const Stack = createNativeStackNavigator();
 
+const defaultHeaderOptions = {
+  headerStyle: {
+    backgroundColor: '#0f172a',
+  },
+  headerTintColor: '#ffffff',
+  headerTitleStyle: {
+    fontWeight: '800',
+    fontSize: 18,
+  },
+  headerShadowVisible: false,
+};
+
 export default function AppNavigator() {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName={ROUTES.WELCOME}>
-
-        {/* Welcome — no header, full custom layout */}
+      <Stack.Navigator
+        initialRouteName={ROUTES.WELCOME}
+        screenOptions={defaultHeaderOptions}
+      >
+        {/* Welcome — Fullscreen modern landing */}
         <Stack.Screen
           name={ROUTES.WELCOME}
           component={WelcomeScreen}
           options={{ headerShown: false }}
         />
 
-        {/* Home — styled header with CodeDocs branding and icon */}
+        {/* Home — Category Selection */}
         <Stack.Screen
           name={ROUTES.HOME}
           component={HomeScreen}
-          options={({ navigation }) => ({
+          options={{
             title: 'CodeDocs',
-            headerStyle: {
-              backgroundColor: '#2b5876',
-            },
-            headerTintColor: 'white',
-            headerTitleStyle: {
-              fontWeight: 'bold',
-            },
             headerRight: () => (
               <Ionicons
                 name="code-slash-outline"
-                size={24}
-                color="white"
-                style={{ marginRight: 15 }}
+                size={22}
+                color="#38bdf8"
+                style={{ marginRight: 8 }}
               />
             ),
-          })}
+          }}
         />
 
-        {/* Category Screens — default header style */}
-        <Stack.Screen name={ROUTES.FRONTEND} component={FrontendScreen} />
-        <Stack.Screen name={ROUTES.BACKEND} component={BackendScreen} />
-        <Stack.Screen name={ROUTES.DATABASE} component={DatabaseScreen} />
-        <Stack.Screen name={ROUTES.SYSTEM_LEVEL} component={SystemLevelScreen} />
-
+        {/* Category Screens */}
+        <Stack.Screen
+          name={ROUTES.FRONTEND}
+          component={FrontendScreen}
+          options={{ title: 'Front-End Documentation' }}
+        />
+        <Stack.Screen
+          name={ROUTES.BACKEND}
+          component={BackendScreen}
+          options={{ title: 'Back-End Documentation' }}
+        />
+        <Stack.Screen
+          name={ROUTES.DATABASE}
+          component={DatabaseScreen}
+          options={{ title: 'Database & SQL References' }}
+        />
+        <Stack.Screen
+          name={ROUTES.SYSTEM_LEVEL}
+          component={SystemLevelScreen}
+          options={{ title: 'System-Level References' }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );
