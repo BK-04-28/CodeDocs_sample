@@ -1,3 +1,25 @@
+/**
+ * HomeScreen.jsx
+ *
+ * The main category selection screen of CodeDocs.
+ * Displays four animated buttons that navigate to the
+ * corresponding PDF category screen.
+ *
+ * WHY "HomeScreen"?
+ *   This file was previously named CodeDocs.jsx, but its actual
+ *   role is to be the home/menu screen of the app. Naming it
+ *   HomeScreen.jsx reflects its true responsibility.
+ *   The navigation route name remains "CodeDocs" (unchanged).
+ *
+ * ANIMATION:
+ *   - Each category button slides in from the left using Animated.stagger
+ *   - stagger(200, animations) means each button animates 200ms after the previous
+ *
+ * LAYOUT:
+ *   - ImageBackground with a LinearGradient overlay for visual depth
+ *   - 4 Pressable buttons rendered from the buttonData array
+ */
+
 import React, { useEffect, useRef } from 'react';
 import {
   View,
@@ -9,10 +31,20 @@ import {
   Animated,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { ROUTES } from '../constants/routes';
 
 const { width, height } = Dimensions.get('window');
 
-export default function CodeDocs({ navigation }) {
+// Category button configuration — label shown to user + route to navigate to
+const buttonData = [
+  { label: 'Front-End Languages', route: ROUTES.FRONTEND },
+  { label: 'Back-End Languages', route: ROUTES.BACKEND },
+  { label: 'Database Languages', route: ROUTES.DATABASE },
+  { label: 'System-Level Languages', route: ROUTES.SYSTEM_LEVEL },
+];
+
+export default function HomeScreen({ navigation }) {
+  // One Animated.Value per button — starts off-screen to the left
   const slideAnims = [
     useRef(new Animated.Value(-width)).current,
     useRef(new Animated.Value(-width)).current,
@@ -21,34 +53,29 @@ export default function CodeDocs({ navigation }) {
   ];
 
   useEffect(() => {
-    const animations = slideAnims.map((anim, i) =>
+    // Each button slides to x=0 (its natural position) with a 200ms stagger
+    const animations = slideAnims.map((anim) =>
       Animated.timing(anim, {
         toValue: 0,
         duration: 500,
-        delay: i * 200,
         useNativeDriver: true,
       })
     );
     Animated.stagger(200, animations).start();
   }, []);
 
-  const buttonData = [
-    { label: 'Front-End Languages', route: 'Frontend' },
-    { label: 'Back-End Languages', route: 'Backend' },
-    { label: 'Database Languages', route: 'DataBase' },
-    { label: 'System-Level Languages', route: 'SystemLevel' },
-  ];
-
   return (
     <ImageBackground
-      source={require('../assets/Images/background.jpg')}
+      source={require('../../assets/Images/background.jpg')}
       style={styles.background}
       resizeMode="cover"
     >
+      {/* Semi-transparent gradient overlay for readability */}
       <LinearGradient
         colors={['#ffffff', '#a1c4fd']}
         style={styles.overlay}
       />
+
       <View style={styles.container}>
         {buttonData.map((btn, index) => (
           <Animated.View
@@ -60,7 +87,7 @@ export default function CodeDocs({ navigation }) {
           >
             <Pressable onPress={() => navigation.navigate(btn.route)}>
               <LinearGradient
-                colors={['#232526', '#414345']} 
+                colors={['#232526', '#414345']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.gradient}

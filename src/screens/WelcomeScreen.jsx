@@ -1,7 +1,26 @@
+/**
+ * WelcomeScreen.jsx
+ *
+ * The first screen users see when they open CodeDocs.
+ * Displays the app logo with a spring scale-in animation,
+ * the app title, and a "Get Started!" button that navigates
+ * to the Home (category selection) screen.
+ *
+ * ANIMATION:
+ *   - Animated.spring on the logo image scales from 0 → 1
+ *   - useNativeDriver: true keeps animation on the UI thread (smooth)
+ *
+ * NAVIGATION:
+ *   - Receives `navigation` prop automatically from React Navigation
+ *   - Navigates to ROUTES.HOME on button press
+ */
+
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Animated, StyleSheet, TouchableOpacity } from 'react-native';
+import { ROUTES } from '../constants/routes';
 
-export default function Welcome({ navigation }) {
+export default function WelcomeScreen({ navigation }) {
+  // Animated value starts at 0 (invisible/tiny) and springs to 1 (full size)
   const scaleAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -17,11 +36,10 @@ export default function Welcome({ navigation }) {
     <View style={styles.container}>
       <View style={styles.content}>
         <Animated.Image
-          source={require('../assets/Images/Logo.jpg')}
+          source={require('../../assets/Images/Logo.jpg')}
           style={[styles.image, { transform: [{ scale: scaleAnim }] }]}
         />
 
-        {/* Updated Welcome Text */}
         <Text style={styles.title}>
           <Text style={styles.name}>Welcome to </Text>
           <Text style={styles.brand}>CodeDocs</Text>
@@ -29,8 +47,8 @@ export default function Welcome({ navigation }) {
       </View>
 
       <TouchableOpacity
-        style={[styles.customButton, { backgroundColor: '#28a745' }]}
-        onPress={() => navigation.navigate('CodeDocs')}
+        style={styles.customButton}
+        onPress={() => navigation.navigate(ROUTES.HOME)}
       >
         <Text style={styles.buttonText}>Get Started!</Text>
       </TouchableOpacity>
@@ -61,13 +79,14 @@ const styles = StyleSheet.create({
   },
   name: {
     color: 'black',
-    fontWeight:'bold'
+    fontWeight: 'bold',
   },
   brand: {
     color: 'blue',
     fontWeight: 'bold',
   },
   customButton: {
+    backgroundColor: '#28a745',
     paddingVertical: 15,
     paddingHorizontal: 25,
     borderRadius: 30,
