@@ -17,4 +17,6 @@ export const ROUTES = {
   BACKEND: 'Backend',
   DATABASE: 'DataBase',
   SYSTEM_LEVEL: 'SystemLevel',
+  EXPLORE: 'ExploreDocs',
 };
+

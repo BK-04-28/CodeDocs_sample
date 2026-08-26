@@ -9,7 +9,7 @@
  */
 
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -20,24 +20,44 @@ import FrontendScreen from '../screens/FrontendScreen';
 import BackendScreen from '../screens/BackendScreen';
 import DatabaseScreen from '../screens/DatabaseScreen';
 import SystemLevelScreen from '../screens/SystemLevelScreen';
+import ExploreDocsScreen from '../screens/ExploreDocsScreen';
 
 const Stack = createNativeStackNavigator();
 
+const customLightTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: '#2563eb',
+    background: '#f8fafc',
+    card: '#ffffff',
+    text: '#0f172a',
+    border: '#e2e8f0',
+    notification: '#2563eb',
+  },
+};
+
 const defaultHeaderOptions = {
   headerStyle: {
-    backgroundColor: '#0f172a',
+    backgroundColor: '#ffffff',
   },
-  headerTintColor: '#ffffff',
+  headerTintColor: '#0f172a',
   headerTitleStyle: {
     fontWeight: '800',
-    fontSize: 18,
+    fontSize: 17,
+    color: '#0f172a',
   },
   headerShadowVisible: false,
+  contentStyle: {
+    backgroundColor: '#f8fafc',
+  },
+  animation: 'slide_from_right',
+  animationDuration: 200,
 };
 
 export default function AppNavigator() {
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={customLightTheme}>
       <Stack.Navigator
         initialRouteName={ROUTES.WELCOME}
         screenOptions={defaultHeaderOptions}
@@ -49,21 +69,11 @@ export default function AppNavigator() {
           options={{ headerShown: false }}
         />
 
-        {/* Home — Category Selection */}
+        {/* Home — Main Developer Hub Screen */}
         <Stack.Screen
           name={ROUTES.HOME}
           component={HomeScreen}
-          options={{
-            title: 'CodeDocs',
-            headerRight: () => (
-              <Ionicons
-                name="code-slash-outline"
-                size={22}
-                color="#38bdf8"
-                style={{ marginRight: 8 }}
-              />
-            ),
-          }}
+          options={{ headerShown: false }}
         />
 
         {/* Category Screens */}
@@ -86,6 +96,11 @@ export default function AppNavigator() {
           name={ROUTES.SYSTEM_LEVEL}
           component={SystemLevelScreen}
           options={{ title: 'System-Level References' }}
+        />
+        <Stack.Screen
+          name={ROUTES.EXPLORE}
+          component={ExploreDocsScreen}
+          options={{ title: 'All Documentation' }}
         />
       </Stack.Navigator>
     </NavigationContainer>

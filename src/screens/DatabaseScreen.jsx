@@ -1,50 +1,40 @@
 /**
  * DatabaseScreen.jsx
  *
- * Displays a scrollable list of Database language PDFs.
- * Each PDF is rendered using the reusable PdfCard component.
- *
- * This screen is intentionally thin — it only:
- *   1. Imports the data (which PDFs to show)
- *   2. Gets download/share handlers from the usePdfActions hook
- *   3. Sets up per-card entrance animations
- *   4. Renders PdfCard components
- *
- * All download logic lives in: src/hooks/usePdfActions.js
- * All card UI lives in:        src/components/PdfCard.jsx
- * All PDF data lives in:       src/data/databaseData.js
+ * Classy Modern Light Theme Database Documentation Screen.
  */
 
-import React, { useEffect, useRef } from 'react';
-import { ScrollView, StyleSheet, Animated } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { View, ScrollView, StyleSheet, Animated, StatusBar } from 'react-native';
 import PdfCard from '../components/PdfCard';
 import usePdfActions from '../hooks/usePdfActions';
 import databaseData from '../data/databaseData';
+import BottomNavBar from '../components/BottomNavBar';
+import AboutModal from '../components/AboutModal';
 
-export default function DatabaseScreen() {
-  const { loadingFile, handleDownload, handleShare } = usePdfActions();
+export default function DatabaseScreen({ navigation }) {
+  const [aboutVisible, setAboutVisible] = useState(false);
+  const { loadingFile, sharingFile, handleDownload, handleShare } = usePdfActions();
 
   const fileEntries = Object.entries(databaseData);
 
-  // Create one set of animation values per card
   const fadeAnims = useRef(fileEntries.map(() => new Animated.Value(0))).current;
-  const translateYAnims = useRef(fileEntries.map(() => new Animated.Value(60))).current;
+  const translateYAnims = useRef(fileEntries.map(() => new Animated.Value(40))).current;
 
   useEffect(() => {
-    // Each card fades in and slides up, staggered by 100ms
     fileEntries.forEach((_, index) => {
       Animated.parallel([
         Animated.spring(translateYAnims[index], {
           toValue: 0,
-          friction: 10,
-          tension: 90,
-          delay: index * 100,
+          friction: 8,
+          tension: 80,
+          delay: index * 60,
           useNativeDriver: true,
         }),
         Animated.timing(fadeAnims[index], {
           toValue: 1,
-          duration: 100,
-          delay: index * 100,
+          duration: 300,
+          delay: index * 60,
           useNativeDriver: true,
         }),
       ]).start();
@@ -52,30 +42,58 @@ export default function DatabaseScreen() {
   }, []);
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      {fileEntries.map(([title, asset], index) => (
-        <PdfCard
-          key={title}
-          title={title}
-          asset={asset}
-          index={index}
-          fadeAnim={fadeAnims[index]}
-          translateAnim={translateYAnims[index]}
-          loadingFile={loadingFile}
-          onDownload={handleDownload}
-          onShare={handleShare}
-        />
-      ))}
-    </ScrollView>
+    <View style={styles.root}>
+      <StatusBar barStyle="dark-content" backgroundColor="#f8fafc" />
+
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+      >
+        {fileEntries.map(([title, asset], index) => (
+          <PdfCard
+            key={title}
+            title={title}
+            asset={asset}
+            fadeAnim={fadeAnims[index]}
+            translateAnim={translateYAnims[index]}
+            loadingFile={loadingFile}
+            sharingFile={sharingFile}
+            onDownload={handleDownload}
+            onShare={handleShare}
+          />
+        ))}
+      </ScrollView>
+
+      {/* Fixed Bottom Nav Bar */}
+      <BottomNavBar
+        activeTab="Stacks"
+        navigation={navigation}
+        onOpenAbout={() => setAboutVisible(true)}
+      />
+
+      <AboutModal
+        visible={aboutVisible}
+        onClose={() => setAboutVisible(false)}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: '#f8fafc',
+  },
+  scrollView: {
+    flex: 1,
+    backgroundColor: '#f8fafc',
+  },
   container: {
     paddingHorizontal: 16,
-    paddingTop: 20,
-    paddingBottom: 40,
+    paddingTop: 16,
+    paddingBottom: 110,
     alignItems: 'center',
-    backgroundColor: '#090d16',
+    backgroundColor: '#f8fafc',
   },
 });

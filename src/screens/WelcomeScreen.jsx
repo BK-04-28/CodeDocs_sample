@@ -1,14 +1,13 @@
 /**
  * WelcomeScreen.jsx
  *
- * Ultra-Modern Developer Documentation Hub Welcome Screen for CodeDocs.
+ * Classy Modern Light Theme Welcome Landing for CodeDocs.
  *
- * Visual Features:
- *   - Rich dark glassmorphic gradient background
- *   - Animated glowing logo with float & pulse dynamics
- *   - Staggered entrance animations for badge, headline, feature pills, and CTA
- *   - Premium gradient action button with interactive press feedback
- *   - 100% 60 FPS native driver animations
+ * Features:
+ *   - Prominent brand hero emblem with rich Royal Blue gradient & code emblem
+ *   - Live preview stack cards (Front-End, Back-End, Database, System)
+ *   - Staggered smooth entrance micro-animations
+ *   - High-contrast typography with Royal Blue CTA
  */
 
 import React, { useEffect, useRef } from 'react';
@@ -20,7 +19,8 @@ import {
   Pressable,
   Dimensions,
   StatusBar,
-  Easing,
+  ScrollView,
+  Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -28,128 +28,70 @@ import { ROUTES } from '../constants/routes';
 
 const { width } = Dimensions.get('window');
 
-const HIGHLIGHT_TAGS = [
-  { icon: 'document-text-outline', label: '20+ PDF Guides' },
-  { icon: 'cloud-offline-outline', label: '100% Offline' },
-  { icon: 'share-social-outline', label: 'Instant Share' },
+const PREVIEW_STACKS = [
+  {
+    title: 'Front-End',
+    guides: '7 Guides',
+    icon: 'desktop-outline',
+    color: '#0284c7',
+    bg: '#e0f2fe',
+  },
+  {
+    title: 'Back-End',
+    guides: '7 Guides',
+    icon: 'server-outline',
+    color: '#7c3aed',
+    bg: '#ede9fe',
+  },
+  {
+    title: 'Databases',
+    guides: '4 Guides',
+    icon: 'layers-outline',
+    color: '#059669',
+    bg: '#d1fae5',
+  },
+  {
+    title: 'System',
+    guides: '2 Guides',
+    icon: 'hardware-chip-outline',
+    color: '#d97706',
+    bg: '#fef3c7',
+  },
 ];
 
 export default function WelcomeScreen({ navigation }) {
-  // Animation values
-  const fadeHero = useRef(new Animated.Value(0)).current;
-  const slideHero = useRef(new Animated.Value(40)).current;
-  const scaleLogo = useRef(new Animated.Value(0.8)).current;
-
-  const fadeBadge = useRef(new Animated.Value(0)).current;
-  const slideBadge = useRef(new Animated.Value(-20)).current;
-
-  const fadeText = useRef(new Animated.Value(0)).current;
-  const slideText = useRef(new Animated.Value(30)).current;
-
-  const fadeTags = useRef(new Animated.Value(0)).current;
-  const slideTags = useRef(new Animated.Value(30)).current;
-
-  const fadeButton = useRef(new Animated.Value(0)).current;
-  const scaleButton = useRef(new Animated.Value(0.9)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(24)).current;
+  const floatAnim = useRef(new Animated.Value(0)).current;
   const pressScale = useRef(new Animated.Value(1)).current;
 
-  // Floating ambient logo loop
-  const floatAnim = useRef(new Animated.Value(0)).current;
-
   useEffect(() => {
-    // 1. Staggered Entrance Animations
-    Animated.stagger(150, [
-      // Top badge drops in
-      Animated.parallel([
-        Animated.timing(fadeBadge, {
-          toValue: 1,
-          duration: 600,
-          useNativeDriver: true,
-        }),
-        Animated.spring(slideBadge, {
-          toValue: 0,
-          friction: 6,
-          tension: 60,
-          useNativeDriver: true,
-        }),
-      ]),
-      // Logo scales & fades in
-      Animated.parallel([
-        Animated.timing(fadeHero, {
-          toValue: 1,
-          duration: 700,
-          useNativeDriver: true,
-        }),
-        Animated.spring(scaleLogo, {
-          toValue: 1,
-          friction: 5,
-          tension: 70,
-          useNativeDriver: true,
-        }),
-        Animated.spring(slideHero, {
-          toValue: 0,
-          friction: 6,
-          tension: 60,
-          useNativeDriver: true,
-        }),
-      ]),
-      // Typography elements slide up
-      Animated.parallel([
-        Animated.timing(fadeText, {
-          toValue: 1,
-          duration: 600,
-          useNativeDriver: true,
-        }),
-        Animated.spring(slideText, {
-          toValue: 0,
-          friction: 7,
-          tension: 60,
-          useNativeDriver: true,
-        }),
-      ]),
-      // Feature pills appear
-      Animated.parallel([
-        Animated.timing(fadeTags, {
-          toValue: 1,
-          duration: 500,
-          useNativeDriver: true,
-        }),
-        Animated.spring(slideTags, {
-          toValue: 0,
-          friction: 7,
-          tension: 60,
-          useNativeDriver: true,
-        }),
-      ]),
-      // CTA Button pops in
-      Animated.parallel([
-        Animated.timing(fadeButton, {
-          toValue: 1,
-          duration: 500,
-          useNativeDriver: true,
-        }),
-        Animated.spring(scaleButton, {
-          toValue: 1,
-          friction: 5,
-          tension: 80,
-          useNativeDriver: true,
-        }),
-      ]),
+    // Smooth entrance
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      }),
+      Animated.spring(slideAnim, {
+        toValue: 0,
+        friction: 7,
+        tension: 80,
+        useNativeDriver: true,
+      }),
     ]).start();
 
-    // 2. Continuous ambient floating animation on logo
+    // Floating logo pulse
     Animated.loop(
       Animated.sequence([
         Animated.timing(floatAnim, {
-          toValue: -8,
+          toValue: -6,
           duration: 2000,
-          easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
         }),
         Animated.timing(floatAnim, {
           toValue: 0,
           duration: 2000,
-          easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
         }),
       ])
@@ -171,134 +113,111 @@ export default function WelcomeScreen({ navigation }) {
     }).start();
   };
 
+  const handleGetStarted = () => {
+    navigation.replace(ROUTES.HOME);
+  };
+
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+      <StatusBar barStyle="dark-content" backgroundColor="#f8fafc" />
 
-      {/* Deep Tech Gradient Background */}
-      <LinearGradient
-        colors={['#090d16', '#0f172a', '#1e1b4b', '#090d16']}
-        locations={[0, 0.35, 0.75, 1]}
-        style={StyleSheet.absoluteFillObject}
-      />
-
-      {/* Ambient Glow Circles */}
-      <View style={styles.glowTop} pointerEvents="none" />
-      <View style={styles.glowBottom} pointerEvents="none" />
-
-      <View style={styles.contentWrapper}>
-        {/* Top Developer Badge */}
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         <Animated.View
           style={[
-            styles.badgeContainer,
+            styles.mainWrapper,
             {
-              opacity: fadeBadge,
-              transform: [{ translateY: slideBadge }],
+              opacity: fadeAnim,
+              transform: [{ translateY: slideAnim }],
             },
           ]}
         >
+          {/* Top Tag */}
           <View style={styles.badge}>
-            <Ionicons name="sparkles" size={13} color="#38bdf8" />
-            <Text style={styles.badgeText}> DEVELOPER PDF LIBRARY</Text>
+            <Ionicons name="sparkles" size={13} color="#2563eb" style={{ marginRight: 5 }} />
+            <Text style={styles.badgeText}>DEVELOPER REFERENCE HUB</Text>
           </View>
-        </Animated.View>
 
-        {/* Hero Logo with Float and Glow */}
-        <Animated.View
-          style={[
-            styles.heroSection,
-            {
-              opacity: fadeHero,
-              transform: [
-                { translateY: Animated.add(slideHero, floatAnim) },
-                { scale: scaleLogo },
-              ],
-            },
-          ]}
-        >
-          <View style={styles.logoOuterRing}>
-            <View style={styles.logoInnerCard}>
-              <Animated.Image
+          {/* Hero Brand Logo Image */}
+          <Animated.View
+            style={[
+              styles.logoWrapper,
+              { transform: [{ translateY: floatAnim }] },
+            ]}
+          >
+            <View style={styles.logoInner}>
+              <Image
                 source={require('../../assets/Images/Logo.jpg')}
                 style={styles.logoImage}
                 resizeMode="cover"
               />
-              <View style={styles.codeIconOverlay}>
-                <Ionicons name="code-slash" size={20} color="#38bdf8" />
-              </View>
             </View>
+            <View style={styles.miniDocBadge}>
+              <Ionicons name="document-text" size={16} color="#2563eb" />
+            </View>
+          </Animated.View>
+
+          {/* Heading Typography */}
+          <Text style={styles.welcomeSubtitle}>WELCOME TO</Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.titleCode}>Code</Text>
+            <Text style={styles.titleDocs}>Docs</Text>
           </View>
-        </Animated.View>
-
-        {/* Headline & Subtitle */}
-        <Animated.View
-          style={[
-            styles.textSection,
-            {
-              opacity: fadeText,
-              transform: [{ translateY: slideText }],
-            },
-          ]}
-        >
-          <Text style={styles.subGreeting}>YOUR POCKET REFERENCE</Text>
-          <Text style={styles.mainTitle}>
-            Code<Text style={styles.titleGradient}>Docs</Text>
-          </Text>
           <Text style={styles.description}>
-            Instant offline reference documentation, syntax guides, and cheat sheets for modern developers.
+            Your offline-first reference sheets & cheat sheet library for modern developers.
           </Text>
-        </Animated.View>
 
-        {/* Feature Tags / Pills */}
-        <Animated.View
-          style={[
-            styles.tagsContainer,
-            {
-              opacity: fadeTags,
-              transform: [{ translateY: slideTags }],
-            },
-          ]}
-        >
-          {HIGHLIGHT_TAGS.map((tag) => (
-            <View key={tag.label} style={styles.tagPill}>
-              <Ionicons name={tag.icon} size={14} color="#38bdf8" style={styles.tagIcon} />
-              <Text style={styles.tagText}>{tag.label}</Text>
-            </View>
-          ))}
-        </Animated.View>
-      </View>
+          {/* Quick Feature Stacks Grid */}
+          <View style={styles.stacksGrid}>
+            {PREVIEW_STACKS.map((stack) => (
+              <View key={stack.title} style={styles.stackCard}>
+                <View style={[styles.stackIconBox, { backgroundColor: stack.bg }]}>
+                  <Ionicons name={stack.icon} size={20} color={stack.color} />
+                </View>
+                <Text style={styles.stackTitle}>{stack.title}</Text>
+                <Text style={styles.stackGuides}>{stack.guides}</Text>
+              </View>
+            ))}
+          </View>
 
-      {/* Action Footer */}
-      <Animated.View
-        style={[
-          styles.footer,
-          {
-            opacity: fadeButton,
-            transform: [{ scale: Animated.multiply(scaleButton, pressScale) }],
-          },
-        ]}
-      >
-        <Pressable
-          onPress={() => navigation.navigate(ROUTES.HOME)}
-          onPressIn={handlePressIn}
-          onPressOut={handlePressOut}
-          style={styles.ctaButtonWrapper}
-        >
-          <LinearGradient
-            colors={['#0284c7', '#2563eb', '#4f46e5']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.ctaGradient}
+          {/* Offline Ready Assurance */}
+          <View style={styles.offlineBox}>
+            <Ionicons name="checkmark-circle" size={18} color="#10b981" />
+            <Text style={styles.offlineBoxText}>
+              20+ Verified PDF Reference Sheets • 100% Offline
+            </Text>
+          </View>
+
+          {/* CTA Action Button */}
+          <Animated.View
+            style={[
+              styles.ctaWrapper,
+              { transform: [{ scale: pressScale }] },
+            ]}
           >
-            <Text style={styles.ctaText}>Explore Documentation</Text>
-            <View style={styles.ctaIconBadge}>
-              <Ionicons name="arrow-forward" size={18} color="#ffffff" />
-            </View>
-          </LinearGradient>
-        </Pressable>
+            <Pressable
+              style={styles.ctaButton}
+              onPressIn={handlePressIn}
+              onPressOut={handlePressOut}
+              onPress={handleGetStarted}
+            >
+              <LinearGradient
+                colors={['#2563eb', '#1d4ed8']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.ctaGradient}
+              >
+                <Text style={styles.ctaButtonText}>Get Started</Text>
+                <Ionicons name="arrow-forward" size={17} color="#ffffff" style={styles.ctaArrowIcon} />
+              </LinearGradient>
+            </Pressable>
+          </Animated.View>
 
-        <Text style={styles.versionFootnote}>v1.0.0 • React Native & Expo</Text>
-      </Animated.View>
+          <Text style={styles.versionText}>v1.0.0 • React Native & Expo</Text>
+        </Animated.View>
+      </ScrollView>
     </View>
   );
 }
@@ -306,190 +225,218 @@ export default function WelcomeScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#090d16',
-    justifyContent: 'space-between',
+    backgroundColor: '#f8fafc',
+  },
+  scrollContent: {
     paddingHorizontal: 24,
-    paddingTop: 55,
+    paddingTop: 45,
     paddingBottom: 32,
-  },
-  glowTop: {
-    position: 'absolute',
-    top: -60,
-    left: width / 2 - 120,
-    width: 240,
-    height: 240,
-    borderRadius: 120,
-    backgroundColor: 'rgba(56, 189, 248, 0.15)',
-  },
-  glowBottom: {
-    position: 'absolute',
-    bottom: 80,
-    right: -40,
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    backgroundColor: 'rgba(99, 102, 241, 0.15)',
-  },
-  contentWrapper: {
     alignItems: 'center',
-    width: '100%',
   },
-  badgeContainer: {
-    marginTop: 10,
-    marginBottom: 24,
+  mainWrapper: {
+    width: '100%',
+    alignItems: 'center',
   },
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(56, 189, 248, 0.1)',
-    borderColor: 'rgba(56, 189, 248, 0.3)',
+    backgroundColor: '#eff6ff',
+    borderColor: '#dbeafe',
     borderWidth: 1,
     borderRadius: 20,
     paddingVertical: 6,
     paddingHorizontal: 14,
+    marginBottom: 20,
   },
   badgeText: {
-    color: '#38bdf8',
+    color: '#2563eb',
     fontSize: 11,
     fontWeight: '700',
-    letterSpacing: 1.2,
+    letterSpacing: 0.8,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginVertical: 12,
-  },
-  logoOuterRing: {
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    padding: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+
+  /* Logo Emblem */
+  logoWrapper: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: '#ffffff',
+    padding: 4,
+    shadowColor: '#2563eb',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.18,
+    shadowRadius: 16,
+    elevation: 10,
+    marginBottom: 18,
+    position: 'relative',
+    borderColor: '#e2e8f0',
     borderWidth: 1,
-    borderColor: 'rgba(56, 189, 248, 0.35)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#38bdf8',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.35,
-    shadowRadius: 20,
-    elevation: 15,
   },
-  logoInnerCard: {
+  logoInner: {
     width: '100%',
     height: '100%',
-    borderRadius: 66,
+    borderRadius: 56,
     overflow: 'hidden',
-    backgroundColor: '#1e293b',
-    position: 'relative',
+    backgroundColor: '#ffffff',
   },
   logoImage: {
     width: '100%',
     height: '100%',
   },
-  codeIconOverlay: {
+  miniDocBadge: {
     position: 'absolute',
-    bottom: 4,
-    right: 4,
-    backgroundColor: '#0f172a',
-    borderRadius: 14,
-    padding: 4,
-    borderWidth: 1,
-    borderColor: 'rgba(56, 189, 248, 0.4)',
-  },
-  textSection: {
+    bottom: -2,
+    right: -2,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#ffffff',
     alignItems: 'center',
-    marginTop: 18,
-    paddingHorizontal: 10,
+    justifyContent: 'center',
+    borderColor: '#dbeafe',
+    borderWidth: 2,
+    shadowColor: '#64748b',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 4,
   },
-  subGreeting: {
-    color: '#94a3b8',
+
+  /* Titles */
+  welcomeSubtitle: {
+    color: '#64748b',
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 2,
-    marginBottom: 4,
+    marginBottom: 2,
   },
-  mainTitle: {
-    fontSize: 38,
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    marginBottom: 8,
+  },
+  titleCode: {
+    fontSize: 36,
     fontWeight: '900',
-    color: '#ffffff',
-    letterSpacing: 0.5,
+    color: '#0f172a',
+    letterSpacing: -0.5,
   },
-  titleGradient: {
-    color: '#38bdf8',
+  titleDocs: {
+    fontSize: 36,
+    fontWeight: '900',
+    color: '#2563eb',
+    letterSpacing: -0.5,
+    marginLeft: 2,
   },
   description: {
-    color: '#94a3b8',
+    color: '#64748b',
     fontSize: 14,
     textAlign: 'center',
-    marginTop: 10,
-    lineHeight: 22,
-    maxWidth: width * 0.85,
+    lineHeight: 21,
+    paddingHorizontal: 12,
+    marginBottom: 22,
   },
-  tagsContainer: {
+
+  /* 4 Stacks Preview Grid */
+  stacksGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: 8,
-    marginTop: 22,
+    gap: 10,
+    width: '100%',
+    marginBottom: 16,
   },
-  tagPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(30, 41, 59, 0.7)',
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+  stackCard: {
+    width: (width - 48 - 10) / 2,
+    backgroundColor: '#ffffff',
+    borderColor: '#e2e8f0',
     borderWidth: 1,
     borderRadius: 16,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
+    padding: 12,
+    alignItems: 'center',
+    shadowColor: '#64748b',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
-  tagIcon: {
-    marginRight: 6,
+  stackIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
   },
-  tagText: {
-    color: '#e2e8f0',
+  stackTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0f172a',
+  },
+  stackGuides: {
+    fontSize: 11,
+    color: '#64748b',
+    marginTop: 1,
+  },
+
+  /* Offline Assurance Box */
+  offlineBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ecfdf5',
+    borderColor: '#a7f3d0',
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    gap: 8,
+    width: '100%',
+    marginBottom: 22,
+  },
+  offlineBoxText: {
+    color: '#065f46',
     fontSize: 12,
     fontWeight: '600',
+    flex: 1,
   },
-  footer: {
+
+  /* CTA */
+  ctaWrapper: {
     width: '100%',
     alignItems: 'center',
-    marginTop: 20,
+    marginBottom: 8,
+    marginTop: 2,
   },
-  ctaButtonWrapper: {
+  ctaButton: {
     width: '100%',
-    borderRadius: 28,
+    maxWidth: 320,
+    borderRadius: 14,
     overflow: 'hidden',
-    shadowColor: '#38bdf8',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
-    elevation: 12,
+    shadowColor: '#2563eb',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 5,
   },
   ctaGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 18,
-    paddingHorizontal: 24,
+    paddingVertical: 13,
+    paddingHorizontal: 20,
   },
-  ctaText: {
+  ctaButtonText: {
     color: '#ffffff',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
-    letterSpacing: 0.8,
-    marginRight: 10,
+    letterSpacing: 0.2,
   },
-  ctaIconBadge: {
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: 12,
-    padding: 4,
+  ctaArrowIcon: {
+    marginLeft: 6,
   },
-  versionFootnote: {
-    color: '#64748b',
+  versionText: {
+    color: '#94a3b8',
     fontSize: 11,
     fontWeight: '500',
-    marginTop: 14,
-    letterSpacing: 0.5,
+    letterSpacing: 0.3,
   },
 });
